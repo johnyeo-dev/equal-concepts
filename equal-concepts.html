@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equal Concepts — Five Types</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f0f4f8;
+  min-height: 100vh;
+  padding: 20px 16px 40px;
+  color: #1a202c;
+}
+
+/* ── Header ── */
+.header { text-align: center; margin-bottom: 24px; }
+.header h1 { font-size: 22px; font-weight: 800; color: #2b6cb0; margin-bottom: 4px; }
+.header p { font-size: 13px; color: #718096; }
+
+/* ── Tabs ── */
+.tab-nav { display: flex; justify-content: center; }
+.tab-btn {
+  padding: 11px 28px;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; user-select: none;
+  border: 2px solid #cbd5e0;
+  background: #e2e8f0; color: #4a5568;
+  transition: all 0.2s;
+}
+.tab-btn:first-child { border-radius: 10px 0 0 0; }
+.tab-btn:last-child  { border-radius: 0 10px 0 0; border-left: none; }
+.tab-btn.active {
+  background: white; color: #2b6cb0;
+  border-color: #90cdf4; border-bottom: 2px solid white;
+  position: relative; top: 1px;
+}
+
+/* ── Panels ── */
+.panel {
+  display: none;
+  background: white;
+  border-radius: 0 12px 12px 12px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  border: 2px solid #90cdf4;
+  border-top: none;
+}
+.panel.active { display: block; }
+
+/* ── Question box ── */
+.qbox {
+  background: #ebf8ff;
+  border-left: 4px solid #3182ce;
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px; line-height: 1.8;
+  margin-bottom: 14px;
+}
+.qbox strong { color: #2b6cb0; }
+
+/* ── Rule banner ── */
+.rule {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 8px;
+  margin-bottom: 14px; font-size: 13px;
+}
+.rule.t2 { background: #fffbeb; border: 2px solid #f6ad55; }
+.rule.t3 { background: #e6fffa; border: 2px solid #4fd1c5; }
+.rule-icon { font-size: 26px; }
+.rule-main { font-size: 16px; font-weight: 800; margin-bottom: 2px; }
+.rule.t2 .rule-main { color: #c05621; }
+.rule.t3 .rule-main { color: #285e61; }
+.rule-sub { font-size: 12px; color: #718096; }
+
+/* ── Hint ── */
+.hint {
+  display: block; text-align: center;
+  font-size: 12px; color: #2b6cb0;
+  background: #ebf8ff; border-radius: 20px;
+  padding: 6px 18px; margin: 0 auto 18px;
+  width: fit-content;
+}
+
+/* ── Split layout ── */
+.split {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 24px; margin-bottom: 20px;
+}
+.col-title {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: #718096; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.col-title::before {
+  content: ''; display: inline-block;
+  width: 3px; height: 14px;
+  background: #3182ce; border-radius: 2px;
+}
+
+/* ── Fraction helper ── */
+.fr {
+  display: inline-flex; flex-direction: column;
+  align-items: center; vertical-align: middle;
+  line-height: 1; margin: 0 1px;
+}
+.fr .n { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; font-size: 0.82em; }
+.fr .d { padding: 1px 3px 0; font-size: 0.82em; }
+
+/* ── Tic-Tac-Toe table ── */
+.ttt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ttt th {
+  background: #edf2f7; padding: 8px;
+  text-align: center; font-size: 12px; font-weight: 700;
+  color: #4a5568; border: 2px solid #e2e8f0;
+}
+.ttt th.equal-col { background: #c6f6d5; color: #22543d; }
+.ttt td {
+  padding: 10px 8px; text-align: center;
+  border: 2px solid #e2e8f0;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.ttt td.lbl {
+  font-weight: 700; font-size: 13px; color: #2d3748;
+  background: #f7fafc; text-align: left; padding-left: 12px;
+}
+.ttt td.g { background: #c6f6d5; color: #22543d; font-weight: 700; }
+.ttt td.y { background: #fefcbf; color: #744210; font-weight: 700; }
+
+/* ── Clickable base ── */
+.c { cursor: pointer; }
+.c:hover { filter: brightness(0.94); }
+
+/* ── Active highlight ── */
+.c.lit {
+  background: #fef08a !important;
+  box-shadow: inset 0 0 0 3px #d69e2e !important;
+  font-weight: 700;
+}
+
+/* ── Scale note ── */
+.snote {
+  font-size: 12px; color: #4a5568;
+  background: #f7fafc; border-radius: 6px;
+  padding: 8px 10px; margin-top: 10px; line-height: 1.6;
+}
+.snote strong { color: #2d3748; }
+
+/* ── Bar model ── */
+.bm { display: flex; flex-direction: column; gap: 18px; }
+
+.brow { }
+.brow-inner { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+.bname {
+  width: 52px; font-size: 13px; font-weight: 700;
+  color: #2d3748; flex-shrink: 0; text-align: right;
+}
+.btrack {
+  flex: 1; display: flex; height: 40px;
+  border-radius: 6px; overflow: hidden;
+  border: 2px solid #a0aec0;
+}
+.bseg {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; transition: filter 0.2s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+  border-right: 1px solid rgba(255,255,255,0.4);
+}
+.bseg:last-child { border-right: none; }
+.bseg.s-given { background: #fc8181; color: #742a2a; }
+.bseg.s-left  { background: #63b3ed; color: #1a365d; }
+.bseg.s-diff  { background: #f6e05e; color: #744210; }
+.bseg.s-eq    { background: #68d391; color: #22543d; }
+.bseg.s-rest  { background: #cbd5e0; color: #4a5568; }
+
+.bseg.lit {
+  box-shadow: inset 0 0 0 3px #d69e2e;
+  filter: brightness(0.84) saturate(1.4);
+  z-index: 1;
+}
+
+.blabels {
+  display: flex;
+  margin-left: 62px;
+  font-size: 10px; color: #718096;
+}
+.btotal {
+  margin-left: 62px;
+  font-size: 10px; color: #2d3748; margin-top: 2px;
+}
+
+/* Difference row */
+.diff-row { display: flex; align-items: center; gap: 10px; }
+.diff-lbl {
+  width: 52px; font-size: 11px; font-weight: 700;
+  color: #744210; flex-shrink: 0; text-align: right;
+}
+
+/* Equal callout */
+.eq-callout {
+  padding: 10px 14px; border-radius: 8px;
+  cursor: pointer; transition: filter 0.2s, box-shadow 0.2s;
+}
+.eq-callout:hover { filter: brightness(0.96); }
+.eq-callout.lit { box-shadow: 0 0 0 3px #d69e2e; }
+
+/* Legend */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  font-size: 11px; color: #4a5568;
+  margin-top: 10px; padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+.li { display: flex; align-items: center; gap: 4px; }
+.lb { width: 13px; height: 13px; border-radius: 2px; flex-shrink: 0; }
+
+/* ── Solution ── */
+.sol {
+  background: #f7fafc; border-radius: 8px;
+  padding: 16px; margin-top: 4px;
+}
+.sol h3 { font-size: 13px; font-weight: 700; color: #2d3748; margin-bottom: 10px; }
+.step {
+  font-size: 13px; color: #4a5568;
+  padding: 5px 8px 5px 12px;
+  border-left: 3px solid #bee3f8;
+  margin-bottom: 6px; line-height: 1.6;
+}
+.step em { color: #2b6cb0; font-style: normal; font-weight: 700; }
+
+/* ── Compare strip ── */
+.compare {
+  margin-top: 28px; background: white;
+  border-radius: 12px; padding: 20px 24px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.compare h2 {
+  text-align: center; font-size: 16px; font-weight: 800;
+  color: #2d3748; margin-bottom: 16px;
+}
+.cgrid {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 16px; align-items: center;
+}
+.ccol {
+  padding: 14px; border-radius: 8px;
+  font-size: 13px; line-height: 1.7;
+}
+.ccol.t2 { background: #fffbeb; border: 2px solid #f6ad55; }
+.ccol.t3 { background: #e6fffa; border: 2px solid #4fd1c5; }
+.ccol h3 { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.ccol.t2 h3 { color: #c05621; }
+.ccol.t3 h3 { color: #285e61; }
+.ccol ul { list-style: none; padding: 0; }
+.ccol ul li { padding: 3px 0; display: flex; gap: 6px; }
+.ccol ul li::before { content: '→'; font-weight: 700; flex-shrink: 0; }
+.ccol.t2 ul li::before { color: #c05621; }
+.ccol.t3 ul li::before { color: #285e61; }
+.vs {
+  width: 42px; height: 42px; background: #2d3748; color: white;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; flex-shrink: 0;
+}
+
+/* ── Kids tips ── */
+.tips {
+  margin-top: 20px; background: #fff5f5;
+  border: 2px solid #feb2b2; border-radius: 10px; padding: 16px 20px;
+}
+.tips h3 { font-size: 14px; font-weight: 800; color: #c53030; margin-bottom: 12px; }
+.tip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tip-card {
+  background: white; border-radius: 8px; padding: 10px 12px;
+  border: 1px solid #fed7d7; font-size: 12px; line-height: 1.6;
+}
+.tip-card .tip-title { font-weight: 700; color: #2d3748; margin-bottom: 4px; }
+
+/* ── Sub-example nav (Type 5) ── */
+.sub-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.sub-btn {
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  border: 2px solid #cbd5e0; background: #e2e8f0; color: #4a5568;
+  transition: all 0.2s;
+}
+.sub-btn.active { background: #ebf8ff; border-color: #3182ce; color: #2b6cb0; }
+.sub-example { display: none; }
+.sub-example.active { display: block; }
+
+/* ── Vertical connector (equal-left visual) ── */
+.eq-connector {
+  display: flex; align-items: center; gap: 8px;
+  margin: 6px 0 6px 62px; font-size: 11px; color: #276749; font-weight: 700;
+}
+.eq-line { flex: 1; height: 2px; background: #68d391; }
+
+@media (max-width: 620px) {
+  .split { grid-template-columns: 1fr; }
+  .cgrid { grid-template-columns: 1fr; }
+  .vs { display: none; }
+  .tip-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Equal Concepts: Five Types</h1>
+  <p>Click any cell or bar segment — the matching part lights up on both sides!</p>
+</div>
+
+<div class="tab-nav" style="flex-wrap:wrap;">
+  <button class="tab-btn" onclick="switchTab('t1')">Type 1 — Equal at First (Whole Nos.)</button>
+  <button class="tab-btn active" onclick="switchTab('t2')">Type 2 — Equal at First (Fractions)</button>
+  <button class="tab-btn" onclick="switchTab('t3')">Type 3 — Equal Fractions (x/a = y/b)</button>
+  <button class="tab-btn" onclick="switchTab('t4')">Type 4 — Equal Fractions + Same Change</button>
+  <button class="tab-btn" onclick="switchTab('t5')">Type 5 — Equal After Change</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TYPE 2 PANEL
+═══════════════════════════════════════════ -->
+<div class="panel active" id="panel-t2">
+
+  <div class="qbox">
+    <strong>Peter</strong> and <strong>John</strong> had an <strong>equal number</strong> of sweets.
+    Peter gave away <span class="fr"><span class="n">1</span><span class="d">4</span></span> of his sweets
+    and John gave away <span class="fr"><span class="n">1</span><span class="d">3</span></span> of his sweets.
+    After that, Peter had <strong>6 more</strong> sweets than John.
+    How many sweets did each have at first?
+  </div>
+
+  <div class="rule t2">
+    <div class="rule-icon">⚖️</div>
+    <div>
+      <div class="rule-main">Same START → Same DENOMINATOR (bottom number)</div>
+      <div class="rule-sub">Both start equal (= 1 whole) → work out fractions left → make denominators the same → compare → find difference</div>
+    </div>
+  </div>
+
+  <span class="hint">👆 Click any coloured cell or bar segment — watch the other side light up!</span>
+
+  <div class="split">
+
+    <!-- LEFT: Tic-Tac-Toe -->
+    <div>
+      <div class="col-title">Tic-Tac-Toe Method</div>
+      <table class="ttt">
+        <thead>
+          <tr>
+            <th style="width:64px;"></th>
+            <th>Given Away</th>
+            <th>Left</th>
+            <th class="equal-col">Left (÷12) ↑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lbl">Peter</td>
+            <td class="c" data-g="t2-p-given" onclick="hl('t2-p-given')">
+              <span class="fr"><span class="n">1</span><span class="d">4</span></span>
+            </td>
+            <td class="c" data-g="t2-p-left" onclick="hl('t2-p-left')">
+              <span class="fr"><span class="n">3</span><span class="d">4</span></span>
+            </td>
+            <td class="c g" data-g="t2-p-left" onclick="hl('t2-p-left')">
+              <span class="fr"><span class="n">9</span><span class="d">12</span></span>
+              <div style="font-size:10px;color:#276749;">(×3)</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">John</td>
+            <td class="c" data-g="t2-j-given" onclick="hl('t2-j-given')">
+              <span class="fr"><span class="n">1</span><span class="d">3</span></span>
+            </td>
+            <td class="c" data-g="t2-j-left" onclick="hl('t2-j-left')">
+              <span class="fr"><span class="n">2</span><span class="d">3</span></span>
+            </td>
+            <td class="c g" data-g="t2-j-left" onclick="hl('t2-j-left')">
+              <span class="fr"><span class="n">8</span><span class="d">12</span></span>
+              <div style="font-size:10px;color:#276749;">(×4)</div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="3" class="lbl" style="font-weight:400;font-size:12px;color:#718096;text-align:right;">Difference in left:</td>
+            <td class="c y" data-g="t2-diff" onclick="hl('t2-diff')">
+              <span class="fr"><span class="n">1</span><span class="d">12</span></span>&nbsp;&nbsp;→&nbsp;&nbsp;6 sweets
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="snote">
+        <strong>↑ Make DENOMINATORS the same</strong> (LCM of 4 and 3 = 12)<br>
+        Peter: <span class="fr" style="font-size:11px;"><span class="n">3</span><span class="d">4</span></span> ×3 =
+        <span class="fr" style="font-size:11px;"><span class="n">9</span><span class="d">12</span></span>
+        &nbsp;|&nbsp;
+        John: <span class="fr" style="font-size:11px;"><span class="n">2</span><span class="d">3</span></span> ×4 =
+        <span class="fr" style="font-size:11px;"><span class="n">8</span><span class="d">12</span></span><br>
+        <span style="color:#276749;font-weight:700;">Green column</span> = fractions expressed with the same denominator (12)
+      </div>
+    </div>
+
+    <!-- RIGHT: Bar Model -->
+    <div>
+      <div class="col-title">Bar Model (12 units each)</div>
+      <div class="bm">
+
+        <!-- Peter -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">Peter</div>
+            <div class="btrack">
+              <div class="bseg s-given c" style="flex:3;" data-g="t2-p-given" onclick="hl('t2-p-given')" title="1/4 given = 3u">3u</div>
+              <div class="bseg s-left  c" style="flex:9;" data-g="t2-p-left"  onclick="hl('t2-p-left')"  title="3/4 left = 9u">9u left</div>
+            </div>
+          </div>
+          <div class="blabels">
+            <div style="flex:3;text-align:center;color:#c53030;">← ¼ →</div>
+            <div style="flex:9;text-align:center;color:#2c5282;">← ¾ = 9/12 →</div>
+          </div>
+        </div>
+
+        <!-- John -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">John</div>
+            <div class="btrack">
+              <div class="bseg s-given c" style="flex:4;" data-g="t2-j-given" onclick="hl('t2-j-given')" title="1/3 given = 4u">4u</div>
+              <div class="bseg s-left  c" style="flex:8;" data-g="t2-j-left"  onclick="hl('t2-j-left')"  title="2/3 left = 8u">8u left</div>
+            </div>
+          </div>
+          <div class="blabels">
+            <div style="flex:4;text-align:center;color:#c53030;">← ⅓ →</div>
+            <div style="flex:8;text-align:center;color:#2c5282;">← ⅔ = 8/12 →</div>
+          </div>
+        </div>
+
+        <!-- Difference -->
+        <div class="diff-row">
+          <div class="diff-lbl">Diff:</div>
+          <div class="btrack" style="height:28px;">
+            <div class="bseg s-diff c" style="flex:1;" data-g="t2-diff" onclick="hl('t2-diff')" title="1/12 = 6 sweets">
+              1u = 6 sweets
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="li"><div class="lb" style="background:#fc8181;"></div> Given away</div>
+          <div class="li"><div class="lb" style="background:#63b3ed;"></div> Left over</div>
+          <div class="li"><div class="lb" style="background:#f6e05e;border:1px dashed #d69e2e;"></div> Difference (1u)</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end split -->
+
+  <div class="sol">
+    <h3>📝 Step-by-Step Solution</h3>
+    <div class="step">Peter left: 1 − <em>1/4</em> = <em>3/4</em></div>
+    <div class="step">John left: 1 − <em>1/3</em> = <em>2/3</em></div>
+    <div class="step">Make denominators the same (LCM = 12): &nbsp; <em>3/4 = 9/12</em> &nbsp; and &nbsp; <em>2/3 = 8/12</em></div>
+    <div class="step">Difference: 9/12 − 8/12 = <em>1/12 → 1u = 6 sweets</em></div>
+    <div class="step">1 whole = 12u = 12 × 6 = <em>72 sweets each ✓</em></div>
+  </div>
+
+</div><!-- end panel-t2 -->
+
+
+<!-- ═══════════════════════════════════════════
+     TYPE 3 PANEL
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-t3">
+
+  <div class="qbox">
+    <span class="fr"><span class="n">3</span><span class="d">5</span></span> of <strong>Danny's</strong> cookies is
+    <strong>equal to</strong>
+    <span class="fr"><span class="n">7</span><span class="d">8</span></span> of <strong>Karen's</strong> cookies.
+    If Danny has <strong>55 more</strong> cookies than Karen, how many cookies does Danny have?
+  </div>
+
+  <div class="rule t3">
+    <div class="rule-icon">🔢</div>
+    <div>
+      <div class="rule-main">Equal PARTS → Same NUMERATOR (top number)</div>
+      <div class="rule-sub">A fraction of A = fraction of B → make numerators the same → find ratio of totals A : B → solve</div>
+    </div>
+  </div>
+
+  <span class="hint">👆 Click any coloured cell or bar segment — watch the other side light up!</span>
+
+  <div class="split">
+
+    <!-- LEFT: Tic-Tac-Toe -->
+    <div>
+      <div class="col-title">Tic-Tac-Toe Method</div>
+      <table class="ttt">
+        <thead>
+          <tr>
+            <th style="width:64px;"></th>
+            <th class="equal-col">Equal Part</th>
+            <th>Scale ↑</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lbl">Danny</td>
+            <td class="c g" data-g="t3-d-frac" onclick="hl('t3-d-frac')">
+              <span class="fr"><span class="n">3</span><span class="d">5</span></span>
+            </td>
+            <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t3-d-bar" onclick="hl('t3-d-bar')">×7</td>
+            <td class="c" data-g="t3-d-bar" onclick="hl('t3-d-bar')"><strong>35u</strong></td>
+          </tr>
+          <tr>
+            <td class="lbl">Karen</td>
+            <td class="c g" data-g="t3-k-frac" onclick="hl('t3-k-frac')">
+              <span class="fr"><span class="n">7</span><span class="d">8</span></span>
+            </td>
+            <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t3-k-bar" onclick="hl('t3-k-bar')">×3</td>
+            <td class="c" data-g="t3-k-bar" onclick="hl('t3-k-bar')"><strong>24u</strong></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="lbl" style="font-weight:400;font-size:12px;color:#718096;text-align:right;">Equal numerators:</td>
+            <td colspan="2" class="c" data-g="t3-equal" onclick="hl('t3-equal')" style="background:#c6f6d5;color:#22543d;font-weight:700;">
+              <span class="fr"><span class="n">21</span><span class="d">35</span></span>
+              &nbsp;=&nbsp;
+              <span class="fr"><span class="n">21</span><span class="d">24</span></span>
+              &nbsp;✓
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="snote">
+        <strong>↑ Make NUMERATORS the same</strong> (LCM of 3 and 7 = 21)<br>
+        Danny ×7: <span class="fr" style="font-size:11px;"><span class="n">3</span><span class="d">5</span></span> →
+        <span class="fr" style="font-size:11px;"><span class="n">21</span><span class="d">35</span></span>
+        &nbsp;|&nbsp;
+        Karen ×3: <span class="fr" style="font-size:11px;"><span class="n">7</span><span class="d">8</span></span> →
+        <span class="fr" style="font-size:11px;"><span class="n">21</span><span class="d">24</span></span><br>
+        <span style="color:#276749;font-weight:700;">Green column</span> = the equal parts, now both expressed with numerator 21
+      </div>
+    </div>
+
+    <!-- RIGHT: Bar Model -->
+    <div>
+      <div class="col-title">Bar Model</div>
+      <div class="bm">
+
+        <!-- Danny: 35u total, 21u equal part (3/5), 14u rest (2/5)
+             Danny bar = 100% of track area (reference bar) -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">Danny</div>
+            <div style="flex:1; min-width:0;">
+              <div class="btrack" style="flex:none; width:100%;">
+                <div class="bseg s-eq   c" style="flex:21;" data-g="t3-d-frac" onclick="hl('t3-d-frac')" title="3/5 of Danny = 21u">21u</div>
+                <div class="bseg s-rest c" style="flex:14;" data-g="t3-d-bar"  onclick="hl('t3-d-bar')"  title="Rest = 14u">14u</div>
+              </div>
+              <div style="display:flex; width:100%; font-size:10px; margin-top:2px;">
+                <div style="flex:21; text-align:center; color:#276749;">← 3/5 of Danny →</div>
+                <div style="flex:14; text-align:center; color:#718096;">← rest →</div>
+              </div>
+              <div style="font-size:10px; color:#2d3748; margin-top:1px;">← Total: 35u →</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Karen: 24u total, 21u equal part (7/8), 3u rest (1/8)
+             Karen bar = 24/35 = 68.57% of track area → green chunk same pixel width as Danny's -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">Karen</div>
+            <div style="flex:1; min-width:0;">
+              <div class="btrack" style="flex:none; width:68.57%;">
+                <div class="bseg s-eq   c" style="flex:21;" data-g="t3-k-frac" onclick="hl('t3-k-frac')" title="7/8 of Karen = 21u">21u</div>
+                <div class="bseg s-rest c" style="flex:3;"  data-g="t3-k-bar"  onclick="hl('t3-k-bar')"  title="Rest = 3u">3u</div>
+              </div>
+              <div style="display:flex; width:68.57%; font-size:10px; margin-top:2px;">
+                <div style="flex:21; text-align:center; color:#276749;">← 7/8 of Karen →</div>
+                <div style="flex:3;  text-align:center; color:#718096;">3u</div>
+              </div>
+              <div style="font-size:10px; color:#2d3748; margin-top:1px;">← Total: 24u →</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equal callout -->
+        <div class="eq-callout c" data-g="t3-equal" onclick="hl('t3-equal')"
+             style="background:#f0fff4;border:2px dashed #38a169;">
+          <div style="font-size:13px;color:#22543d;font-weight:800;text-align:center;">
+            ✨ Both green parts = 21u (EQUAL!)
+          </div>
+          <div style="font-size:11px;color:#276749;text-align:center;margin-top:4px;">
+            Danny 35u − Karen 24u = <strong>11u = 55</strong> &nbsp;→&nbsp; 1u = 5 &nbsp;→&nbsp; Danny = 35 × 5 = <strong>175 cookies</strong>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="li"><div class="lb" style="background:#68d391;"></div> Equal part (21u)</div>
+          <div class="li"><div class="lb" style="background:#cbd5e0;"></div> Remainder</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end split -->
+
+  <div class="sol">
+    <h3>📝 Step-by-Step Solution</h3>
+    <div class="step">Equal parts: <em>3/5 of Danny = 7/8 of Karen</em></div>
+    <div class="step">Make numerators the same — LCM(3, 7) = 21: &nbsp; Danny ×7 = <em>21/35</em> &nbsp; Karen ×3 = <em>21/24</em></div>
+    <div class="step">Danny = 35u, Karen = 24u → Difference = <em>11u = 55 cookies</em></div>
+    <div class="step">1u = 55 ÷ 11 = <em>5 cookies</em></div>
+    <div class="step">Danny = 35 × 5 = <em>175 cookies ✓</em></div>
+  </div>
+
+</div><!-- end panel-t3 -->
+
+
+<!-- ═══════════════════════════════════════════
+     TYPE 1 PANEL — Equal at First (Whole Numbers)
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-t1">
+
+  <div class="qbox">
+    <strong>Uma</strong> and <strong>Colin</strong> had an <strong>equal number</strong> of beads at first.
+    Uma used <strong>67</strong> beads and Colin used <strong>23</strong> beads for their art project.
+    Thereafter, Colin has <strong>thrice as many</strong> beads as Uma.
+    How many beads did each have at first?
+  </div>
+
+  <div class="rule t2">
+    <div class="rule-icon">📊</div>
+    <div>
+      <div class="rule-main">Equal START (whole numbers) → Bar Model → Find 1 unit</div>
+      <div class="rule-sub">Both start equal → each uses a different whole number → after, one is a multiple of the other → set up equation from equal start</div>
+    </div>
+  </div>
+
+  <span class="hint">👆 Click any cell or bar segment — the matching part lights up!</span>
+
+  <div class="split">
+
+    <!-- LEFT: Logic Table -->
+    <div>
+      <div class="col-title">Logic Table</div>
+      <table class="ttt">
+        <thead>
+          <tr>
+            <th style="width:64px;"></th>
+            <th>Used</th>
+            <th>Left After</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lbl">Uma</td>
+            <td class="c" data-g="t1-uma-used" onclick="hl('t1-uma-used')"><strong>67</strong></td>
+            <td class="c" data-g="t1-uma-left" onclick="hl('t1-uma-left')"><strong>1u</strong></td>
+          </tr>
+          <tr>
+            <td class="lbl">Colin</td>
+            <td class="c" data-g="t1-colin-used" onclick="hl('t1-colin-used')"><strong>23</strong></td>
+            <td class="c g" data-g="t1-colin-3x" onclick="hl('t1-colin-3x')"><strong>3u</strong> (thrice Uma)</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="lbl" style="font-weight:400;font-size:12px;color:#718096;text-align:right;">Equal start →</td>
+            <td class="c y" data-g="t1-extra" onclick="hl('t1-extra')">
+              1u + 67 = 3u + 23<br>
+              <strong>2u = 44 → 1u = 22</strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="snote">
+        Since both <strong>started equal</strong>:<br>
+        Uma's total = Colin's total<br>
+        1u + 67 = 3u + 23<br>
+        2u = 67 − 23 = <strong>44 → 1u = 22</strong><br>
+        Each at first = 22 + 67 = <strong>89 beads</strong>
+      </div>
+    </div>
+
+    <!-- RIGHT: Bar Model -->
+    <div>
+      <div class="col-title">Bar Model (each bar = 89 units)</div>
+      <div class="bm">
+
+        <!-- Uma: 22 left + 67 used -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">Uma</div>
+            <div class="btrack">
+              <div class="bseg s-left c" style="flex:22;" data-g="t1-uma-left" onclick="hl('t1-uma-left')" title="1u left = 22">22</div>
+              <div class="bseg s-given c" style="flex:67;" data-g="t1-uma-used" onclick="hl('t1-uma-used')" title="Used 67">67 used</div>
+            </div>
+          </div>
+          <div class="blabels">
+            <div style="flex:22;text-align:center;color:#2c5282;">← 1u →</div>
+            <div style="flex:67;text-align:center;color:#c53030;">← used 67 →</div>
+          </div>
+        </div>
+
+        <!-- Colin: 22 base + 44 extra + 23 used -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">Colin</div>
+            <div class="btrack">
+              <div class="bseg s-left  c" style="flex:22;" data-g="t1-uma-left"   onclick="hl('t1-uma-left')"   title="1u (same as Uma)">22</div>
+              <div class="bseg s-diff  c" style="flex:44;" data-g="t1-extra"      onclick="hl('t1-extra')"      title="Extra 44 = 2u">+44 extra</div>
+              <div class="bseg s-given c" style="flex:23;" data-g="t1-colin-used" onclick="hl('t1-colin-used')" title="Used 23">23 used</div>
+            </div>
+          </div>
+          <div class="blabels">
+            <div style="flex:22;text-align:center;color:#2c5282;">1u</div>
+            <div style="flex:44;text-align:center;color:#744210;">← 2u extra →</div>
+            <div style="flex:23;text-align:center;color:#c53030;">← 23 →</div>
+          </div>
+          <div class="btotal" style="margin-left:62px;">← Colin left = 66 = 3u = 3×22 → (thrice Uma)</div>
+        </div>
+
+        <!-- Connector showing equal-left base -->
+        <div class="eq-connector">
+          <div class="eq-line"></div>
+          <span>Both used same base 1u (22) — Colin's extra 44 = 2u because he used 44 less</span>
+          <div class="eq-line"></div>
+        </div>
+
+        <div class="legend">
+          <div class="li"><div class="lb" style="background:#63b3ed;"></div> Left over (1u = 22)</div>
+          <div class="li"><div class="lb" style="background:#f6e05e;border:1px dashed #d69e2e;"></div> Extra left (2u = 44)</div>
+          <div class="li"><div class="lb" style="background:#fc8181;"></div> Used</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sol">
+    <h3>📝 Step-by-Step Solution</h3>
+    <div class="step">Let Uma's left = 1u, Colin's left = <em>3u</em> (thrice)</div>
+    <div class="step">Equal start: 1u + 67 = 3u + 23 → <em>2u = 44 → 1u = 22</em></div>
+    <div class="step">Each at first = 1u + 67 = 22 + 67 = <em>89 beads ✓</em></div>
+  </div>
+</div><!-- end panel-t1 -->
+
+
+<!-- ═══════════════════════════════════════════
+     TYPE 4 PANEL — Equal Fractions + Same Change
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-t4">
+
+  <div class="qbox">
+    <span class="fr"><span class="n">3</span><span class="d">7</span></span> of <strong>Natalie's</strong> money is
+    <strong>equal to</strong>
+    <span class="fr"><span class="n">1</span><span class="d">3</span></span> of <strong>Minnie's</strong> money.
+    After each of them received <strong>$36</strong>, Minnie has <strong>$16 more</strong> than Natalie.
+    How much does Minnie have in the end?
+  </div>
+
+  <div class="rule t3">
+    <div class="rule-icon">🔄</div>
+    <div>
+      <div class="rule-main">Equal Fractions + Same Change → Difference in units stays the same!</div>
+      <div class="rule-sub">Step 1: Use Tic-Tac-Toe (make numerators same) to find ratio → Step 2: Adding same amount to both doesn't change the unit difference</div>
+    </div>
+  </div>
+
+  <span class="hint">👆 Click any cell or bar segment — the matching part lights up!</span>
+
+  <div class="split">
+
+    <!-- LEFT: Tic-Tac-Toe -->
+    <div>
+      <div class="col-title">Step 1 — Tic-Tac-Toe (find ratio)</div>
+      <table class="ttt">
+        <thead>
+          <tr>
+            <th style="width:64px;"></th>
+            <th class="equal-col">Equal Part</th>
+            <th>Scale ↑</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lbl">Natalie</td>
+            <td class="c g" data-g="t4-n-frac" onclick="hl('t4-n-frac')">
+              <span class="fr"><span class="n">3</span><span class="d">7</span></span>
+            </td>
+            <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t4-n-scale" onclick="hl('t4-n-scale')">×1</td>
+            <td class="c" data-g="t4-n-total" onclick="hl('t4-n-total')"><strong>7u</strong></td>
+          </tr>
+          <tr>
+            <td class="lbl">Minnie</td>
+            <td class="c g" data-g="t4-m-frac" onclick="hl('t4-m-frac')">
+              <span class="fr"><span class="n">1</span><span class="d">3</span></span>
+            </td>
+            <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t4-m-scale" onclick="hl('t4-m-scale')">×3</td>
+            <td class="c" data-g="t4-m-total" onclick="hl('t4-m-total')"><strong>9u</strong></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="lbl" style="font-weight:400;font-size:12px;color:#718096;text-align:right;">Equal numerators:</td>
+            <td colspan="2" class="c" data-g="t4-equal" onclick="hl('t4-equal')" style="background:#c6f6d5;color:#22543d;font-weight:700;">
+              <span class="fr"><span class="n">3</span><span class="d">7</span></span>
+              &nbsp;=&nbsp;
+              <span class="fr"><span class="n">3</span><span class="d">9</span></span>
+              &nbsp;✓
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="snote" style="margin-top:10px;">
+        <strong>Step 2 — Key insight:</strong><br>
+        N = 7u, M = 9u → difference = <strong>2u</strong><br>
+        Both receive <strong>same $36</strong> → difference <em>stays</em> 2u<br>
+        2u = $16 → <strong>1u = $8</strong><br>
+        M in the end = 9u + $36 = $72 + $36 = <strong>$108</strong>
+      </div>
+    </div>
+
+    <!-- RIGHT: Bar Model (end state) -->
+    <div>
+      <div class="col-title">Step 2 — Bar Model (after receiving $36)</div>
+      <div class="bm">
+
+        <!-- Natalie end: $36 + 7u = $92
+             Minnie end:  $36 + 7u + 2u = $108 (reference = 100%)
+             Natalie bar = 92/108 * 100% = 85.19% → $36 chunks same pixel width -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">Natalie</div>
+            <div style="flex:1; min-width:0;">
+              <div class="btrack" style="flex:none; width:85.19%;">
+                <div class="bseg s-eq   c" style="flex:36;" data-g="t4-36" onclick="hl('t4-36')" title="+$36 received">+$36</div>
+                <div class="bseg s-left c" style="flex:56;" data-g="t4-n-frac"  onclick="hl('t4-n-frac')"  title="7u = $56">7u</div>
+              </div>
+              <div style="display:flex;width:85.19%;font-size:10px;margin-top:2px;">
+                <div style="flex:36;text-align:center;color:#276749;">← $36 →</div>
+                <div style="flex:56;text-align:center;color:#2c5282;">← 7u = $56 →</div>
+              </div>
+              <div style="font-size:10px;color:#2d3748;margin-top:1px;">← Natalie end: $92 →</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minnie end: $36 + 7u + 2u ($16 diff) — reference bar = 100% -->
+        <div class="brow">
+          <div class="brow-inner">
+            <div class="bname">Minnie</div>
+            <div style="flex:1; min-width:0;">
+              <div class="btrack" style="flex:none; width:100%;">
+                <div class="bseg s-eq   c" style="flex:36;" data-g="t4-36"   onclick="hl('t4-36')"   title="+$36 received">+$36</div>
+                <div class="bseg s-left c" style="flex:56;" data-g="t4-m-frac"    onclick="hl('t4-m-frac')"    title="7u = $56 (same as Natalie)">7u</div>
+                <div class="bseg s-diff c" style="flex:16;" data-g="t4-diff" onclick="hl('t4-diff')" title="2u = $16 extra">2u<br><span style="font-size:9px;">$16</span></div>
+              </div>
+              <div style="display:flex;width:100%;font-size:10px;margin-top:2px;">
+                <div style="flex:36;text-align:center;color:#276749;">← $36 →</div>
+                <div style="flex:56;text-align:center;color:#2c5282;">← 7u →</div>
+                <div style="flex:16;text-align:center;color:#744210;">2u</div>
+              </div>
+              <div style="font-size:10px;color:#2d3748;margin-top:1px;">← Minnie end: $108 →</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key callout -->
+        <div class="eq-callout c" data-g="t4-36" onclick="hl('t4-36')"
+             style="background:#f0fff4;border:2px dashed #38a169;margin-top:4px;">
+          <div style="font-size:13px;color:#22543d;font-weight:800;text-align:center;">
+            ✨ Both receive same $36 → difference stays at 2u = $16
+          </div>
+          <div style="font-size:11px;color:#276749;text-align:center;margin-top:4px;">
+            Adding the same amount to both sides never changes the unit difference!
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="li"><div class="lb" style="background:#68d391;"></div> $36 received (same for both)</div>
+          <div class="li"><div class="lb" style="background:#63b3ed;"></div> Original amount (units)</div>
+          <div class="li"><div class="lb" style="background:#f6e05e;border:1px dashed #d69e2e;"></div> Extra 2u = $16</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sol">
+    <h3>📝 Step-by-Step Solution</h3>
+    <div class="step">Equal parts: <em>3/7 of Natalie = 1/3 of Minnie</em> → make numerators same (both = 3)</div>
+    <div class="step">Natalie ×1 = 7u, Minnie ×3 = 9u → difference = <em>2u</em></div>
+    <div class="step">Both receive $36 → difference <em>stays 2u = $16</em> → 1u = $8</div>
+    <div class="step">Minnie at first = 9u = 9 × $8 = <em>$72</em></div>
+    <div class="step">Minnie in the end = $72 + $36 = <em>$108 ✓</em></div>
+  </div>
+</div><!-- end panel-t4 -->
+
+
+<!-- ═══════════════════════════════════════════
+     TYPE 5 PANEL — Equal After Change
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-t5">
+
+  <div class="rule" style="background:#faf5ff;border:2px solid #b794f4;">
+    <div class="rule-icon">🔁</div>
+    <div>
+      <div class="rule-main" style="color:#553c9a;">Equal AFTER Change → Make LEFT column equal (same numerator)</div>
+      <div class="rule-sub">Started different → each removes/adds a fraction → equal at the end → use Tic-Tac-Toe on the LEFT column</div>
+    </div>
+  </div>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" data-ex="bd" onclick="showEx('t5','bd')">Bernard &amp; Don</button>
+    <button class="sub-btn" data-ex="mc" onclick="showEx('t5','mc')">Mrs Chong (3 items)</button>
+    <button class="sub-btn" data-ex="xm" onclick="showEx('t5','xm')">Xiao Ming (2× ratio)</button>
+    <button class="sub-btn" data-ex="ed" onclick="showEx('t5','ed')">Ethan &amp; Dylan (total method)</button>
+  </div>
+
+  <!-- ── Sub-example 1: Bernard & Don ── -->
+  <div class="sub-example active" data-ex="bd">
+    <div class="qbox">
+      Bernard and Don had a total of <strong>51 beans</strong>.
+      Bernard ate <span class="fr"><span class="n">3</span><span class="d">7</span></span> of his beans
+      and Don ate <span class="fr"><span class="n">3</span><span class="d">5</span></span> of his beans.
+      After that, they had the <strong>same number</strong> of beans left.
+      How many beans did Bernard have at first?
+    </div>
+    <span class="hint">👆 Click any cell or bar segment — the matching part lights up!</span>
+    <div class="split">
+      <div>
+        <div class="col-title">Tic-Tac-Toe — Left Column Equal ↑</div>
+        <table class="ttt">
+          <thead>
+            <tr><th style="width:64px;"></th><th>Ate</th><th class="equal-col">Left (Equal ↑)</th><th>Scale</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lbl">Bernard</td>
+              <td class="c" data-g="t5bd-b-ate" onclick="hl('t5bd-b-ate')"><span class="fr"><span class="n">3</span><span class="d">7</span></span></td>
+              <td class="c g" data-g="t5bd-b-left" onclick="hl('t5bd-b-left')"><span class="fr"><span class="n">4</span><span class="d">7</span></span></td>
+              <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t5bd-b-scale" onclick="hl('t5bd-b-scale')">×1</td>
+              <td class="c" data-g="t5bd-b-total" onclick="hl('t5bd-b-total')"><strong>7u</strong></td>
+            </tr>
+            <tr>
+              <td class="lbl">Don</td>
+              <td class="c" data-g="t5bd-d-ate" onclick="hl('t5bd-d-ate')"><span class="fr"><span class="n">3</span><span class="d">5</span></span></td>
+              <td class="c g" data-g="t5bd-d-left" onclick="hl('t5bd-d-left')">
+                <span class="fr"><span class="n">2</span><span class="d">5</span></span>
+                → <span class="fr"><span class="n">4</span><span class="d">10</span></span>
+              </td>
+              <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t5bd-d-scale" onclick="hl('t5bd-d-scale')">×2</td>
+              <td class="c" data-g="t5bd-d-total" onclick="hl('t5bd-d-total')"><strong>10u</strong></td>
+            </tr>
+            <tr>
+              <td colspan="2" class="lbl" style="font-weight:400;font-size:12px;color:#718096;text-align:right;">Equal left:</td>
+              <td colspan="3" class="c" data-g="t5bd-equal" onclick="hl('t5bd-equal')" style="background:#c6f6d5;color:#22543d;font-weight:700;">
+                Both = <strong>4u left</strong> &nbsp;✓ &nbsp; Total = 17u = 51 → 1u = 3
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="snote">
+          <strong>↑ Make LEFT numerators the same</strong> (both = 4)<br>
+          Bernard left: 4/7 (numerator already 4)<br>
+          Don left: 2/5 → ×2 = 4/10 (scale to numerator 4)<br>
+          Bernard = 7u, Don = 10u → Total = 17u = 51 → <strong>1u = 3</strong><br>
+          Bernard at first = 7u = <strong>21 beans</strong>
+        </div>
+      </div>
+      <div>
+        <div class="col-title">Bar Model (equal left portions)</div>
+        <div class="bm">
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname">Bernard</div>
+              <div style="flex:1;min-width:0;">
+                <div class="btrack" style="flex:none;width:70%;">
+                  <div class="bseg s-eq    c" style="flex:4;" data-g="t5bd-b-left"  onclick="hl('t5bd-b-left')"  title="4/7 left = 4u">4u left</div>
+                  <div class="bseg s-given c" style="flex:3;" data-g="t5bd-b-ate"   onclick="hl('t5bd-b-ate')"   title="3/7 ate = 3u">3u ate</div>
+                </div>
+                <div style="display:flex;width:70%;font-size:10px;margin-top:2px;">
+                  <div style="flex:4;text-align:center;color:#276749;">← 4/7 left →</div>
+                  <div style="flex:3;text-align:center;color:#c53030;">← 3/7 →</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:1px;">← Total: 7u →</div>
+              </div>
+            </div>
+          </div>
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname">Don</div>
+              <div style="flex:1;min-width:0;">
+                <div class="btrack" style="flex:none;width:100%;">
+                  <div class="bseg s-eq    c" style="flex:4;" data-g="t5bd-d-left"  onclick="hl('t5bd-d-left')"  title="2/5 left = 4u">4u left</div>
+                  <div class="bseg s-given c" style="flex:6;" data-g="t5bd-d-ate"   onclick="hl('t5bd-d-ate')"   title="3/5 ate = 6u">6u ate</div>
+                </div>
+                <div style="display:flex;width:100%;font-size:10px;margin-top:2px;">
+                  <div style="flex:4;text-align:center;color:#276749;">← 2/5 left →</div>
+                  <div style="flex:6;text-align:center;color:#c53030;">← 3/5 →</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:1px;">← Total: 10u →</div>
+              </div>
+            </div>
+          </div>
+          <div class="eq-connector">
+            <div class="eq-line"></div>
+            <span>Both green parts = 4u (EQUAL left!)</span>
+            <div class="eq-line"></div>
+          </div>
+          <div class="legend">
+            <div class="li"><div class="lb" style="background:#fc8181;"></div> Eaten</div>
+            <div class="li"><div class="lb" style="background:#68d391;"></div> Left (equal = 4u)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sol">
+      <h3>📝 Solution</h3>
+      <div class="step">Bernard left: 4/7 (numerator = 4) &nbsp;|&nbsp; Don left: 2/5 → ×2 = <em>4/10</em></div>
+      <div class="step">Bernard = 7u, Don = 10u → Total = <em>17u = 51 → 1u = 3</em></div>
+      <div class="step">Bernard at first = 7u = 7 × 3 = <em>21 beans ✓</em></div>
+    </div>
+  </div><!-- end bd -->
+
+  <!-- ── Sub-example 2: Mrs Chong (3 items) ── -->
+  <div class="sub-example" data-ex="mc">
+    <div class="qbox">
+      Mrs Chong has <strong>424</strong> green, blue and white beads altogether.
+      After selling <span class="fr"><span class="n">4</span><span class="d">7</span></span> of the green,
+      <span class="fr"><span class="n">3</span><span class="d">4</span></span> of the blue and
+      <span class="fr"><span class="n">3</span><span class="d">5</span></span> of the white beads,
+      she had an <strong>equal number</strong> of each colour left.
+      How many more blue than white beads did she have at first?
+    </div>
+    <span class="hint">👆 Click any cell or bar segment — the matching part lights up!</span>
+    <div class="split">
+      <div>
+        <div class="col-title">Tic-Tac-Toe — Left Column Equal ↑</div>
+        <table class="ttt">
+          <thead>
+            <tr><th style="width:64px;"></th><th>Sold</th><th class="equal-col">Left (Equal ↑)</th><th>Scale</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lbl">Green</td>
+              <td class="c" data-g="t5mc-g-sold" onclick="hl('t5mc-g-sold')"><span class="fr"><span class="n">4</span><span class="d">7</span></span></td>
+              <td class="c g" data-g="t5mc-g-left" onclick="hl('t5mc-g-left')"><span class="fr"><span class="n">3</span><span class="d">7</span></span> → <span class="fr"><span class="n">6</span><span class="d">14</span></span></td>
+              <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t5mc-g-scale" onclick="hl('t5mc-g-scale')">×2</td>
+              <td class="c" data-g="t5mc-g-total" onclick="hl('t5mc-g-total')"><strong>14u</strong></td>
+            </tr>
+            <tr>
+              <td class="lbl">Blue</td>
+              <td class="c" data-g="t5mc-b-sold" onclick="hl('t5mc-b-sold')"><span class="fr"><span class="n">3</span><span class="d">4</span></span></td>
+              <td class="c g" data-g="t5mc-b-left" onclick="hl('t5mc-b-left')"><span class="fr"><span class="n">1</span><span class="d">4</span></span> → <span class="fr"><span class="n">6</span><span class="d">24</span></span></td>
+              <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t5mc-b-scale" onclick="hl('t5mc-b-scale')">×6</td>
+              <td class="c" data-g="t5mc-b-total" onclick="hl('t5mc-b-total')"><strong>24u</strong></td>
+            </tr>
+            <tr>
+              <td class="lbl">White</td>
+              <td class="c" data-g="t5mc-w-sold" onclick="hl('t5mc-w-sold')"><span class="fr"><span class="n">3</span><span class="d">5</span></span></td>
+              <td class="c g" data-g="t5mc-w-left" onclick="hl('t5mc-w-left')"><span class="fr"><span class="n">2</span><span class="d">5</span></span> → <span class="fr"><span class="n">6</span><span class="d">15</span></span></td>
+              <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t5mc-w-scale" onclick="hl('t5mc-w-scale')">×3</td>
+              <td class="c" data-g="t5mc-w-total" onclick="hl('t5mc-w-total')"><strong>15u</strong></td>
+            </tr>
+            <tr>
+              <td colspan="2" class="lbl" style="font-weight:400;font-size:12px;color:#718096;text-align:right;">Equal left:</td>
+              <td colspan="3" class="c" data-g="t5mc-equal" onclick="hl('t5mc-equal')" style="background:#c6f6d5;color:#22543d;font-weight:700;">
+                All = <strong>6u left</strong> ✓ &nbsp; Total = 53u = 424 → 1u = 8
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="snote">
+          <strong>↑ Make LEFT numerators the same</strong> (all = 6)<br>
+          Green 3/7 ×2 = 6/14 &nbsp;|&nbsp; Blue 1/4 ×6 = 6/24 &nbsp;|&nbsp; White 2/5 ×3 = 6/15<br>
+          Total = 14u + 24u + 15u = 53u = 424 → <strong>1u = 8</strong><br>
+          Blue − White = 24u − 15u = 9u = <strong>72 more blue than white</strong>
+        </div>
+      </div>
+      <div>
+        <div class="col-title">Bar Model (equal left portions)</div>
+        <div class="bm">
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname" style="color:#276749;">Green</div>
+              <div style="flex:1;min-width:0;">
+                <div class="btrack" style="flex:none;width:58.33%;">
+                  <div class="bseg s-eq    c" style="flex:6;"                    data-g="t5mc-g-left"  onclick="hl('t5mc-g-left')"  title="3/7 left = 6u">6u left</div>
+                  <div class="bseg s-given c" style="flex:8;background:#9ae6b4;" data-g="t5mc-g-sold"  onclick="hl('t5mc-g-sold')"  title="4/7 sold = 8u">8u sold</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:1px;">Green total: 14u</div>
+              </div>
+            </div>
+          </div>
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname" style="color:#2b6cb0;">Blue</div>
+              <div style="flex:1;min-width:0;">
+                <div class="btrack" style="flex:none;width:100%;">
+                  <div class="bseg s-eq    c" style="flex:6;"                     data-g="t5mc-b-left" onclick="hl('t5mc-b-left')" title="1/4 left = 6u">6u left</div>
+                  <div class="bseg s-given c" style="flex:18;background:#90cdf4;" data-g="t5mc-b-sold" onclick="hl('t5mc-b-sold')" title="3/4 sold = 18u">18u sold</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:1px;">Blue total: 24u</div>
+              </div>
+            </div>
+          </div>
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname" style="color:#4a5568;">White</div>
+              <div style="flex:1;min-width:0;">
+                <div class="btrack" style="flex:none;width:62.5%;">
+                  <div class="bseg s-eq    c" style="flex:6;"                                  data-g="t5mc-w-left" onclick="hl('t5mc-w-left')" title="2/5 left = 6u">6u left</div>
+                  <div class="bseg s-given c" style="flex:9;background:#e2e8f0;color:#4a5568;" data-g="t5mc-w-sold" onclick="hl('t5mc-w-sold')" title="3/5 sold = 9u">9u sold</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:1px;">White total: 15u</div>
+              </div>
+            </div>
+          </div>
+          <div class="eq-connector">
+            <div class="eq-line"></div>
+            <span>All three green ends = 6u (EQUAL left!)</span>
+            <div class="eq-line"></div>
+          </div>
+          <div class="legend">
+            <div class="li"><div class="lb" style="background:#fc8181;"></div> Sold</div>
+            <div class="li"><div class="lb" style="background:#68d391;"></div> Left (equal = 6u)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sol">
+      <h3>📝 Solution</h3>
+      <div class="step">Make left numerators equal (all = 6): Green ×2=<em>6/14</em>, Blue ×6=<em>6/24</em>, White ×3=<em>6/15</em></div>
+      <div class="step">Total = 14u + 24u + 15u = <em>53u = 424 → 1u = 8</em></div>
+      <div class="step">Blue − White = 24u − 15u = 9u = 9 × 8 = <em>72 more blue than white ✓</em></div>
+    </div>
+  </div><!-- end mc -->
+
+  <!-- ── Sub-example 3: Xiao Ming (2× ratio) ── -->
+  <div class="sub-example" data-ex="xm">
+    <div class="qbox">
+      Xiao Ming had <strong>544</strong> red and green markers altogether.
+      After throwing away <span class="fr"><span class="n">3</span><span class="d">7</span></span> of the red markers
+      and <span class="fr"><span class="n">4</span><span class="d">5</span></span> of the green markers,
+      he had <strong>twice as many red as green</strong> markers left.
+      How many red markers did he throw away?
+    </div>
+    <span class="hint">👆 Click any cell or bar segment — the matching part lights up!</span>
+    <div class="split">
+      <div>
+        <div class="col-title">Tic-Tac-Toe — Left (2× ratio) ↑</div>
+        <table class="ttt">
+          <thead>
+            <tr><th style="width:64px;"></th><th>Thrown</th><th class="equal-col">Left (Red = 2× Green ↑)</th><th>Scale</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lbl">Red</td>
+              <td class="c" data-g="t5xm-r-thrown" onclick="hl('t5xm-r-thrown')"><span class="fr"><span class="n">3</span><span class="d">7</span></span></td>
+              <td class="c g" data-g="t5xm-r-left" onclick="hl('t5xm-r-left')"><span class="fr"><span class="n">4</span><span class="d">7</span></span> <span style="font-size:11px;">(numerator 4)</span></td>
+              <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t5xm-r-scale" onclick="hl('t5xm-r-scale')">×1</td>
+              <td class="c" data-g="t5xm-r-total" onclick="hl('t5xm-r-total')"><strong>7u</strong></td>
+            </tr>
+            <tr>
+              <td class="lbl">Green</td>
+              <td class="c" data-g="t5xm-g-thrown" onclick="hl('t5xm-g-thrown')"><span class="fr"><span class="n">4</span><span class="d">5</span></span></td>
+              <td class="c g" data-g="t5xm-g-left" onclick="hl('t5xm-g-left')">
+                <span class="fr"><span class="n">1</span><span class="d">5</span></span> → ×2 =
+                <span class="fr"><span class="n">2</span><span class="d">10</span></span>
+                <span style="font-size:10px;color:#276749;">(Red = 2× Green)</span>
+              </td>
+              <td class="c" style="color:#2c7a7b;font-weight:800;" data-g="t5xm-g-scale" onclick="hl('t5xm-g-scale')">×2</td>
+              <td class="c" data-g="t5xm-g-total" onclick="hl('t5xm-g-total')"><strong>10u</strong></td>
+            </tr>
+            <tr>
+              <td colspan="2" class="lbl" style="font-weight:400;font-size:12px;color:#718096;text-align:right;">Check ratio:</td>
+              <td colspan="3" class="c" data-g="t5xm-check" onclick="hl('t5xm-check')" style="background:#c6f6d5;color:#22543d;font-weight:700;">
+                Red left 4u = 2 × Green left 2u &nbsp;✓ &nbsp; Total = 17u = 544 → 1u = 32
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="snote">
+          <strong>↑ Scale Green ×2</strong> so Red left (4u) = 2 × Green left (2u)<br>
+          Red = 7u, Green = 10u → Total = 17u = 544 → <strong>1u = 32</strong><br>
+          Red thrown = 3/7 × 7u = 3u = 3 × 32 = <strong>96 markers</strong>
+        </div>
+      </div>
+      <div>
+        <div class="col-title">Bar Model (Red left = 2× Green left)</div>
+        <div class="bm">
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname" style="color:#c53030;">Red</div>
+              <div style="flex:1;min-width:0;">
+                <div class="btrack" style="flex:none;width:70%;">
+                  <div class="bseg s-eq    c" style="flex:4;"                    data-g="t5xm-r-left"   onclick="hl('t5xm-r-left')"   title="4/7 left = 4u">4u left</div>
+                  <div class="bseg s-given c" style="flex:3;background:#fc8181;" data-g="t5xm-r-thrown" onclick="hl('t5xm-r-thrown')" title="3/7 thrown = 3u">3u thrown</div>
+                </div>
+                <div style="display:flex;width:70%;font-size:10px;margin-top:2px;">
+                  <div style="flex:4;text-align:center;color:#276749;">← 4/7 left →</div>
+                  <div style="flex:3;text-align:center;color:#c53030;">← 3/7 →</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:1px;">Red total: 7u</div>
+              </div>
+            </div>
+          </div>
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname" style="color:#276749;">Green</div>
+              <div style="flex:1;min-width:0;">
+                <div class="btrack" style="flex:none;width:100%;">
+                  <div class="bseg s-eq    c" style="flex:2;"                    data-g="t5xm-g-left"   onclick="hl('t5xm-g-left')"   title="1/5 left = 2u">2u left</div>
+                  <div class="bseg s-given c" style="flex:8;background:#9ae6b4;" data-g="t5xm-g-thrown" onclick="hl('t5xm-g-thrown')" title="4/5 thrown = 8u">8u thrown</div>
+                </div>
+                <div style="display:flex;font-size:10px;margin-top:2px;">
+                  <div style="flex:2;text-align:center;color:#276749;">← 1/5 →</div>
+                  <div style="flex:8;text-align:center;color:#c53030;">← 4/5 →</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:1px;">Green total: 10u</div>
+              </div>
+            </div>
+          </div>
+          <div class="eq-connector" data-g="t5xm-check" onclick="hl('t5xm-check')" style="cursor:pointer;">
+            <div class="eq-line"></div>
+            <span>Red left (4u) = 2 × Green left (2u) ✓</span>
+            <div class="eq-line"></div>
+          </div>
+          <div class="legend">
+            <div class="li"><div class="lb" style="background:#fc8181;"></div> Thrown away</div>
+            <div class="li"><div class="lb" style="background:#68d391;"></div> Left</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sol">
+      <h3>📝 Solution</h3>
+      <div class="step">Red left = 4/7 (numerator 4). Green left = 1/5 → ×2 = <em>2/10</em> (so Red = 2× Green)</div>
+      <div class="step">Red = 7u, Green = 10u → Total = <em>17u = 544 → 1u = 32</em></div>
+      <div class="step">Red thrown = 3u = 3 × 32 = <em>96 markers ✓</em></div>
+    </div>
+  </div><!-- end xm -->
+
+  <!-- ── Sub-example 4: Ethan & Dylan (total method) ── -->
+  <div class="sub-example" data-ex="ed">
+    <div class="qbox">
+      Ethan and Dylan had a total of <strong>$286</strong> at first.
+      After Ethan <strong>spent $26</strong> and Dylan <strong>received $36</strong>,
+      they had an <strong>equal amount</strong> of money in the end.
+      How much money did Ethan have in the end?
+    </div>
+    <span class="hint">👆 Click any bar segment or callout — the matching part lights up!</span>
+    <div class="split">
+      <div>
+        <div class="col-title">Total Method</div>
+        <table class="ttt">
+          <thead>
+            <tr><th></th><th>Change</th><th>Effect on Total</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lbl">Ethan</td>
+              <td class="c" data-g="t5ed-e-change" onclick="hl('t5ed-e-change')" style="color:#c53030;font-weight:700;">−$26 (spent)</td>
+              <td class="c" data-g="t5ed-e-change" onclick="hl('t5ed-e-change')">Money <strong>leaves</strong></td>
+            </tr>
+            <tr>
+              <td class="lbl">Dylan</td>
+              <td class="c" data-g="t5ed-d-change" onclick="hl('t5ed-d-change')" style="color:#276749;font-weight:700;">+$36 (received)</td>
+              <td class="c" data-g="t5ed-d-change" onclick="hl('t5ed-d-change')">Money <strong>enters</strong></td>
+            </tr>
+            <tr>
+              <td class="lbl">Total</td>
+              <td colspan="2" class="c y" data-g="t5ed-total" onclick="hl('t5ed-total')">
+                $286 − $26 + $36 = <strong>$296</strong> → ÷2 = <strong>$148 each</strong>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="snote">
+          <strong>Track the total:</strong><br>
+          Ethan spends $26 → total decreases<br>
+          Dylan receives $36 → total increases<br>
+          New total = $286 − $26 + $36 = <strong>$296</strong><br>
+          Equal in end → each = $296 ÷ 2 = <strong>$148</strong>
+        </div>
+      </div>
+      <div>
+        <div class="col-title">Bar Model</div>
+        <div class="bm">
+
+          <!-- Equal-after-change label pinned above the equal line -->
+          <div style="display:flex;margin-bottom:2px;">
+            <div style="width:48px;flex-shrink:0;"></div><!-- name col spacer -->
+            <div style="flex:1;min-width:0;position:relative;">
+              <!-- "Equal after change" sits at 85.06% = 148/174 of bar area -->
+              <div style="position:absolute;left:85.06%;transform:translateX(-50%);
+                          font-size:10px;font-weight:700;color:#2b6cb0;white-space:nowrap;">
+                Equal after change ↓
+              </div>
+            </div>
+          </div>
+          <div style="margin-bottom:4px;"></div>
+
+          <!-- Ethan row: 100% wide (174u). $148 solid | $26 dashed past equal line -->
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname">Ethan</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;flex:none;width:100%;">
+                  <div class="bseg s-left c" style="flex:148;" data-g="t5ed-each"     onclick="hl('t5ed-each')"     title="$148 end">$148 end</div>
+                  <div class="bseg c"        style="flex:26;background:#fff0f0;border:2px dashed #c53030;color:#c53030;font-weight:700;"
+                       data-g="t5ed-e-change" onclick="hl('t5ed-e-change')" title="$26 spent">−$26</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:2px;">← Ethan start: $174 →</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dylan row: 85.06% wide (148/174). $112 | +$36, ends at equal line -->
+          <div class="brow">
+            <div class="brow-inner">
+              <div class="bname">Dylan</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;flex:none;width:85.06%;">
+                  <div class="bseg s-left c" style="flex:112;" data-g="t5ed-each"     onclick="hl('t5ed-each')"     title="Dylan start $112">$112</div>
+                  <div class="bseg s-eq   c" style="flex:36;"  data-g="t5ed-d-change" onclick="hl('t5ed-d-change')" title="+$36 received">+$36</div>
+                </div>
+                <div style="font-size:10px;color:#2d3748;margin-top:2px;">← Dylan start: $112 &nbsp;|&nbsp; end: $148 →</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Equal callout -->
+          <div class="eq-callout c" data-g="t5ed-total" onclick="hl('t5ed-total')"
+               style="background:#fffbeb;border:2px dashed #f6ad55;margin-top:10px;">
+            <div style="font-size:13px;color:#c05621;font-weight:800;text-align:center;">
+              Total end = $286 − $26 + $36 = $296 → ÷2 = <strong>$148 each</strong>
+            </div>
+          </div>
+
+          <div class="legend" style="margin-top:8px;">
+            <div class="li"><div class="lb" style="background:#63b3ed;"></div> End amount ($148)</div>
+            <div class="li"><div class="lb" style="background:#fff0f0;border:2px dashed #c53030;"></div> Spent (−$26)</div>
+            <div class="li"><div class="lb" style="background:#68d391;"></div> Received (+$36)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sol">
+      <h3>📝 Solution</h3>
+      <div class="step">Total end = $286 − $26 + $36 = <em>$296</em></div>
+      <div class="step">Equal in end → each = $296 ÷ 2 = <em>$148</em></div>
+      <div class="step">Ethan in the end = <em>$148 ✓</em></div>
+    </div>
+  </div><!-- end ed -->
+
+</div><!-- end panel-t5 -->
+
+
+<!-- ═══════════════════════════════════════════
+     COMPARE STRIP
+═══════════════════════════════════════════ -->
+<div class="compare">
+  <h2>🔍 How to Tell Them Apart</h2>
+  <div class="cgrid">
+    <div class="ccol t2">
+      <h3>⚖️ Type 2 — Equal at First</h3>
+      <ul>
+        <li>Question says "had an <strong>equal number</strong>"</li>
+        <li>Both bars start the <strong>same length</strong></li>
+        <li>Each person does something, check what's <strong>left</strong></li>
+        <li>Make <strong>DENOMINATORS</strong> the same (bottom)</li>
+        <li>Difference in leftovers → find 1 unit</li>
+      </ul>
+    </div>
+    <div class="vs">VS</div>
+    <div class="ccol t3">
+      <h3>🔢 Type 3 — Equal Fractions</h3>
+      <ul>
+        <li>Question says "x/a of A is <strong>equal to</strong> y/b of B"</li>
+        <li>Bars are <strong>different lengths</strong></li>
+        <li>A <strong>chunk of each</strong> is the equal part</li>
+        <li>Make <strong>NUMERATORS</strong> the same (top)</li>
+        <li>Ratio of totals → find 1 unit</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Kids tips -->
+  <div class="tips">
+    <h3>💡 Kid-Tested Memory Tricks</h3>
+    <div class="tip-grid">
+      <div class="tip-card">
+        <div class="tip-title">🔑 The Clue Word Test</div>
+        Circle the word "equal" in the question.<br>
+        <strong>Before a number?</strong> → "equal number of ___" → Type 2 (they start equal)<br>
+        <strong>Between two fractions?</strong> → "3/5 is equal to 7/8 of" → Type 3 (the parts are equal)
+      </div>
+      <div class="tip-card">
+        <div class="tip-title">📏 The Same-Bar Test</div>
+        Ask: can I draw <strong>both bars the same length?</strong><br>
+        Yes, they start the same → <strong>Type 2</strong> (equal start)<br>
+        No, they're different sizes → <strong>Type 3</strong> (equal chunk)
+      </div>
+      <div class="tip-card">
+        <div class="tip-title">🔢 Bottom or Top?</div>
+        Type 2: bars same length → slices must be same size → <strong>same bottom (denominator)</strong><br>
+        Type 3: chunks same size → bars must scale to match → <strong>same top (numerator)</strong>
+      </div>
+      <div class="tip-card">
+        <div class="tip-title">✋ The Finger Trick</div>
+        Point to what is EQUAL in the question.<br>
+        Equal = <strong>the whole thing</strong> (the person) → Type 2<br>
+        Equal = <strong>a part of it</strong> (a fraction) → Type 3
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_TYPES = ['t1','t2','t3','t4','t5'];
+
+// ── Tab switching ──
+function switchTab(type) {
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ALL_TYPES[i] === type);
+  });
+  ALL_TYPES.forEach(t => {
+    const p = document.getElementById('panel-' + t);
+    if (p) p.classList.toggle('active', t === type);
+  });
+  document.querySelectorAll('.lit').forEach(el => el.classList.remove('lit'));
+}
+
+// ── Sub-example switcher (Type 5) ──
+function showEx(panelType, ex) {
+  const panel = document.getElementById('panel-' + panelType);
+  panel.querySelectorAll('.sub-example').forEach(e => e.classList.remove('active'));
+  panel.querySelector('.sub-example[data-ex="' + ex + '"]').classList.add('active');
+  panel.querySelectorAll('.sub-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ex === ex);
+  });
+  panel.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+}
+
+// ── Highlight logic ──
+function hl(group) {
+  const rawPrefix = group.split('-')[0]; // e.g. t1, t2, t5bd, t5mc …
+  const prefix = /^t5/.test(rawPrefix) ? 't5' : rawPrefix;
+  const panel = document.getElementById('panel-' + prefix);
+  if (!panel) return;
+
+  panel.querySelectorAll('.lit').forEach(el => el.classList.remove('lit'));
+  panel.querySelectorAll('[data-g="' + group + '"]').forEach(el => el.classList.add('lit'));
+
+  // Cascade rules
+  const cascades = {
+    't3-d-bar':  ['t3-d-frac'],
+    't3-k-bar':  ['t3-k-frac'],
+    't3-equal':  ['t3-d-frac','t3-k-frac'],
+    't4-equal':  ['t4-n-frac','t4-m-frac'],
+    't4-36':     ['t4-n-frac','t4-m-frac'],
+    't5bd-b-total':['t5bd-b-ate','t5bd-b-left'],
+    't5bd-d-total':['t5bd-d-ate','t5bd-d-left'],
+    't5bd-equal':['t5bd-b-left','t5bd-d-left'],
+    't5mc-g-total':['t5mc-g-left','t5mc-g-sold'],
+    't5mc-b-total':['t5mc-b-left','t5mc-b-sold'],
+    't5mc-w-total':['t5mc-w-left','t5mc-w-sold'],
+    't5mc-equal':['t5mc-g-left','t5mc-b-left','t5mc-w-left'],
+    't5xm-r-total':['t5xm-r-left','t5xm-r-thrown'],
+    't5xm-g-total':['t5xm-g-left','t5xm-g-thrown'],
+    't5xm-check':['t5xm-r-left','t5xm-g-left'],
+    't5ed-total':['t5ed-e-change','t5ed-d-change','t5ed-each'],
+  };
+  (cascades[group] || []).forEach(g => {
+    panel.querySelectorAll('[data-g="' + g + '"]').forEach(el => el.classList.add('lit'));
+  });
+}
+</script>
+</body>
+</html>
